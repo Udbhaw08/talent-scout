@@ -1,0 +1,217 @@
+{
+  "summary": "Analysis of 45 relevant job ads for Data Analysts in Bangalore shows active recruitment, with 34 ads posted in the last 14 days and the largest single search matching 61 ads. Top employers include Eurofins GSC IT DC, Smiths Detection, Target, Euromonitor, and BlackRock. However, salary transparency is low, with only 9% of ads disclosing pay.",
+  "recommended_title": "Data Analyst",
+  "outlook": "Competitive",
+  "outlook_reason": "There is steady hiring demand indicated by recent ad postings and multiple top employers recruiting in the region, alongside specific mentions of key skills like SQL, artificial intelligence, business intelligence, data analytics, and Power BI.",
+  "insights": [
+    {
+      "finding": "45 relevant ads analysed; 34 posted in the last 14 days. Largest single search matched 61 ads.",
+      "confidence": "Medium",
+      "postings": 45,
+      "evidence": [
+        {
+          "title": "Data Analyst",
+          "company": "Eurofins GSC IT DC",
+          "url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Sr. Data Analyst",
+          "company": "Time Hack Consulting",
+          "url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "Salary: Not enough disclosed salaries; 9% of ads disclose pay.",
+      "confidence": "Low",
+      "postings": 4,
+      "evidence": [
+        {
+          "title": "Sr. Data Analyst",
+          "company": "Time Hack Consulting",
+          "url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Senior Data Analyst",
+          "company": "Scripbox",
+          "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Operation Analyst",
+          "company": "Acme Services Private Limited",
+          "url": "https://www.adzuna.in/details/5993596793?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "Top employers: Eurofins GSC IT DC (3), Smiths Detection (2), Target (2), Euromonitor (2), BlackRock (2)",
+      "confidence": "Medium",
+      "postings": 45,
+      "evidence": [
+        {
+          "title": "Data Analyst",
+          "company": "Eurofins GSC IT DC",
+          "url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Senior Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "sql appears in 4 of 45 ads (9%).",
+      "confidence": "Low",
+      "postings": 4,
+      "evidence": [
+        {
+          "title": "Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Senior Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Analyst",
+          "company": "Kyndryl",
+          "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "artificial intelligence appears in 4 of 45 ads (9%).",
+      "confidence": "Low",
+      "postings": 4,
+      "evidence": [
+        {
+          "title": "Senior Data Analyst",
+          "company": "Eurofins GSC IT DC",
+          "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "BI/Data Analyst - Power Platform",
+          "company": "Eurofins GSC IT DC",
+          "url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Sr. Data Research Analyst II",
+          "company": "RELX INC",
+          "url": "https://www.adzuna.in/details/5965395340?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "business intelligence appears in 4 of 45 ads (9%).",
+      "confidence": "Low",
+      "postings": 4,
+      "evidence": [
+        {
+          "title": "Senior Data Analyst",
+          "company": "Eurofins GSC IT DC",
+          "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Analyst",
+          "company": "IBM",
+          "url": "https://www.adzuna.in/details/5982300432?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Analyst",
+          "company": "Target",
+          "url": "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "data analytics appears in 4 of 45 ads (9%).",
+      "confidence": "Low",
+      "postings": 4,
+      "evidence": [
+        {
+          "title": "Senior Data Analyst",
+          "company": "Eurofins GSC IT DC",
+          "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Data Analyst",
+          "company": "Kyndryl",
+          "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "(Senior) Data Analyst",
+          "company": "Euromonitor",
+          "url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    },
+    {
+      "finding": "power bi appears in 2 of 45 ads (4%).",
+      "confidence": "Low",
+      "postings": 2,
+      "evidence": [
+        {
+          "title": "Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=c5f088f8"
+        },
+        {
+          "title": "Senior Data Analyst",
+          "company": "Smiths Detection",
+          "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=c5f088f8"
+        }
+      ]
+    }
+  ],
+  "salary_band": "Not enough disclosed salaries",
+  "top_skills": [
+    "sql",
+    "artificial intelligence",
+    "business intelligence",
+    "data analytics",
+    "power bi"
+  ],
+  "run_notes": [
+    "Questions: none; answer: n/a",
+    "Fetched 49 unique, analysed 49, relevant 45; retries 0",
+    "Assumed country 'in', location 'Bangalore'",
+    "Pay is annual; period inferred by heuristic; predicted salaries excluded",
+    "Ad descriptions are truncated, so skill counts are a lower bound",
+    "Search plan: approved (Data Analyst, Junior Data Analyst, Senior Data Analyst)"
+  ],
+  "evidence_urls": [
+    "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5972370915?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5982300432?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5973111570?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5970531286?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5987462482?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5991319463?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5990723811?utm_medium=api&utm_source=c5f088f8",
+    "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=c5f088f8"
+  ]
+}

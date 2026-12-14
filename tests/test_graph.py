@@ -9,6 +9,7 @@ from langgraph.types import Command
 from scout import llm, tools
 from scout.graph import build_graph
 from scout.state import BatchFacts, Intake, Narrative, SearchPlan
+from scout.store import SqliteStore
 
 
 def fake_structured(schema, clear=False, fail_narrative=False, currency=""):
@@ -116,3 +117,16 @@ def test_store_remembers_currency(monkeypatch):
     monkeypatch.setattr(llm, "structured", lambda s: fake_structured(s, clear=True, currency=""))
     r2 = graph.invoke({"request": "Data Analyst, Berlin"}, {"configurable": {"thread_id": "r2", "user_id": "u1"}})
     assert r2["intake"].currency == "EUR"
+
+
+def test_sqlite_store_persists_across_restarts(tmp_path):
+    db = tmp_path / "mem.db"
+    s1 = SqliteStore(db)
+    s1.put(("preferences", "u1"), "currency", {"currency": "INR"})
+    s1.save_run("Data Analyst, Bangalore", "t1", "u1", {"summary": "ok"})
+
+    s2 = SqliteStore(db)
+    got = s2.get(("preferences", "u1"), "currency")
+    assert got is not None and got.value["currency"] == "INR"
+    runs = s2.list_runs()
+    assert len(runs) == 1 and runs[0]["request"] == "Data Analyst, Bangalore"

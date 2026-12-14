@@ -67,7 +67,7 @@ def approve_plan(state):
         titles = [t.strip() for t in resp.get("titles", p.titles) if str(t).strip()][:4] or p.titles
         days = int(resp.get("max_days_old", p.max_days_old))
         return {"plan": SearchPlan(titles=titles, max_days_old=days), "plan_feedback": "edited"}
-    text = str(resp or "").strip()
+    text = str(resp or "").lstrip("\ufeff").strip()
     if text.lower() in ("", "ok", "yes", "y", "approve"):
         return {"plan_feedback": "approved"}
     titles = [t.strip() for t in text.split(",") if t.strip()][:4]
@@ -134,7 +134,7 @@ def analyse_batch(task):
     return {"extractions": [f.model_dump() for f in out.postings if f.id in ids]}
 
 
-def write_brief(state):
+def write_brief(state, config: RunnableConfig | None = None, store: BaseStore | None = None):
     i = state["intake"]
     facts = {e["id"]: e for e in state.get("extractions", [])}
     relevant = [p for p in state["postings"] if facts.get(p["id"], {}).get("relevant")]
@@ -205,6 +205,10 @@ def write_brief(state):
             outlook="Competitive",
             outlook_reason="Fallback summary generated from computed stats.",
         )
-    return {"brief": Brief(**story.model_dump(), insights=insights, salary_band=band,
-                           top_skills=[s for s, _ in skills[:5]], run_notes=notes,
-                           evidence_urls=[p["url"] for p in relevant[:20]])}
+    brief = Brief(**story.model_dump(), insights=insights, salary_band=band,
+                  top_skills=[s for s, _ in skills[:5]], run_notes=notes,
+                  evidence_urls=[p["url"] for p in relevant[:20]])
+    if store and hasattr(store, "save_run"):
+        cfg = (config or {}).get("configurable", {})
+        store.save_run(state["request"], cfg.get("thread_id", ""), cfg.get("user_id", "default"), brief.model_dump())
+    return {"brief": brief}

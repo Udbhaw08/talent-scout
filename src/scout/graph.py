@@ -1,9 +1,9 @@
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
-from langgraph.store.memory import InMemoryStore
 
 from . import nodes as n
 from .state import ScoutState
+from .store import SqliteStore
 
 
 def build_graph(checkpointer=None, store=None):
@@ -21,5 +21,5 @@ def build_graph(checkpointer=None, store=None):
     g.add_edge("write_brief", END)
     return g.compile(
         checkpointer=checkpointer or InMemorySaver(),
-        store=store or InMemoryStore(),
+        store=store or SqliteStore(),
     )

@@ -14,7 +14,12 @@ from scout.graph import build_graph  # noqa: E402
 def to_markdown(request, b):
     lines = [f"# Market brief: {request}", "", b.summary, "",
              f"**Outlook:** {b.outlook}. {b.outlook_reason}", "", "## Insights"]
-    lines += [f"- [{x.confidence}, n={x.postings}] {x.finding}" for x in b.insights]
+    for x in b.insights:
+        lines.append(f"- [{x.confidence}, n={x.postings}] {x.finding}")
+        if getattr(x, "evidence", None):
+            ev = ", ".join(f"[{e['title']}]({e['url']})" for e in x.evidence[:3] if e.get("url"))
+            if ev:
+                lines.append(f"  - Evidence: {ev}")
     lines += ["", "## Recommendations", f"- Title: {b.recommended_title}",
               f"- Salary band: {b.salary_band}", f"- Lead skills: {', '.join(b.top_skills) or 'n/a'}",
               "", "## Run notes"] + [f"- {x}" for x in b.run_notes]

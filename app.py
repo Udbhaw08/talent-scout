@@ -7,12 +7,13 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.store.memory import InMemoryStore
 from langgraph.types import Command
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 from run import to_markdown  # noqa: E402
 from scout.graph import build_graph  # noqa: E402
+from scout.state import Brief  # noqa: E402
+from scout.store import SqliteStore  # noqa: E402
 
 load_dotenv()
 
@@ -289,7 +290,7 @@ header[data-testid="stHeader"], footer, #MainMenu {
 @st.cache_resource
 def get_runtime():
     checkpointer = InMemorySaver()
-    store = InMemoryStore()
+    store = SqliteStore()
     return build_graph(checkpointer=checkpointer, store=store), store
 
 
@@ -310,17 +311,37 @@ pref_currency = saved.value.get("currency", "") if saved else ""
 config = {"configurable": {"thread_id": st.session_state.thread_id, "user_id": user_id}}
 
 # --- Row 1: Header & Controls ---
-mem_badge = (
-    f"<span class='mem-pill'>Memory ({html.escape(user_id)}): {html.escape(pref_currency)}</span>"
-    if pref_currency
-    else "<span class='mem-pill'>Memory: no currency saved</span>"
-)
-st.markdown(
-    f"<div class='brand-row'><div><span class='brand-title'>Talent Market Scout</span>"
-    f"<span class='brand-sub'>LangGraph StateGraph · Human-in-the-Loop · Adzuna API</span></div>"
-    f"<div>{mem_badge}</div></div>",
-    unsafe_allow_html=True,
-)
+past_runs = store.list_runs(limit=12)
+h_left, h_mem, h_hist = st.columns([5.8, 1.5, 1.5])
+with h_left:
+    st.markdown(
+        "<div class='brand-row'><div><span class='brand-title'>Talent Market Scout</span>"
+        "<span class='brand-sub'>LangGraph StateGraph · Human-in-the-Loop · Adzuna API</span></div></div>",
+        unsafe_allow_html=True,
+    )
+with h_mem:
+    mem_lbl = f"Memory: {pref_currency or 'none'}"
+    with st.popover(mem_lbl, use_container_width=True):
+        new_uid = st.text_input("User ID", value=user_id)
+        cur_opts = ["", "INR", "USD", "GBP", "EUR", "CAD", "AUD", "SGD"]
+        cur_idx = cur_opts.index(pref_currency) if pref_currency in cur_opts else 0
+        new_cur = st.selectbox("Preferred Currency", cur_opts, index=cur_idx)
+        if st.button("Save Memory", use_container_width=True):
+            st.session_state.user_id = new_uid.strip() or "default"
+            if new_cur:
+                store.put(("preferences", st.session_state.user_id), "currency", {"currency": new_cur})
+            else:
+                store.delete(("preferences", st.session_state.user_id), "currency")
+            st.rerun()
+with h_hist:
+    with st.popover(f"History ({len(past_runs)})", use_container_width=True):
+        if not past_runs:
+            st.caption("No saved runs yet.")
+        for r in past_runs:
+            if st.button(f"{r['request']} ({r['created_at']})", key=f"hist_{r['id']}", use_container_width=True):
+                st.session_state.request_text = r["request"]
+                st.session_state.result = {"brief": Brief(**r["brief"]), "answers": "loaded"}
+                st.rerun()
 
 result = st.session_state.result
 has_brief = bool(result and "brief" in result)
