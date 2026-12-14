@@ -11,13 +11,13 @@ def _get(url, params):
         try:
             r = requests.get(url, params=params, timeout=20)
             if r.status_code == 429 or r.status_code >= 500:
-                error = f"HTTP {r.status_code}"
+                error = f"Adzuna API: HTTP {r.status_code}"
             elif r.ok:
                 return r.json(), None
             else:
-                return None, f"HTTP {r.status_code}"  # do not log URL: it has keys
+                return None, f"Adzuna API: HTTP {r.status_code}"  # do not log URL: it has keys
         except (requests.RequestException, ValueError) as e:
-            error = type(e).__name__
+            error = f"Adzuna API: {type(e).__name__}"
         time.sleep(5 * (attempt + 1))
     return None, error
 
@@ -42,7 +42,7 @@ def search_jobs(title: str, country: str, location: str = "", max_days_old: int 
     """Search real job ads by title. country is an Adzuna code (in, us, gb). Up to 50 ads per page."""
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
     if not app_id or not app_key:
-        err = "Missing ADZUNA_APP_ID or ADZUNA_APP_KEY"
+        err = "Adzuna API: Missing ADZUNA_APP_ID or ADZUNA_APP_KEY"
         return f"{title!r}: error {err}", {"jobs": [], "total": 0, "error": err}
     jobs, total, error = [], 0, None
     for page in range(1, min(pages, 5) + 1):

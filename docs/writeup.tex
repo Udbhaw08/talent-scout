@@ -1,0 +1,118 @@
+\documentclass[9.5pt,a4paper]{article}
+\usepackage[margin=0.45in,top=0.42in,bottom=0.42in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{1E3A8A}
+\definecolor{bluefill}{HTML}{EFF6FF}
+\definecolor{amber}{HTML}{B45309}
+\definecolor{amberfill}{HTML}{FFFBEB}
+\definecolor{slate}{HTML}{475569}
+\definecolor{darkfill}{HTML}{0F172A}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\small\bfseries\color{navy}}{}{0em}{}[\vspace{-3pt}\rule{\linewidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\setlist[itemize]{leftmargin=1.1em, itemsep=1pt, topsep=1pt, parsep=0pt}
+
+\begin{document}
+
+% Header
+\begin{center}
+  {\large\bfseries\color{navy} Talent Market Scout Agent --- Technical Write-Up}\\[2pt]
+  {\footnotesize\color{slate} LangGraph \texttt{StateGraph} \textbullet{} Human-in-the-Loop \textbullet{} Adzuna API \textbullet{} Deterministic \texttt{stats.py} \textbullet{} \href{https://github.com/Udbhaw08/talent-scout}{github.com/Udbhaw08/talent-scout}}
+\end{center}
+\vspace{-4pt}
+
+% Section 1: Architecture + SIH-style Hybrid 2D Diagram
+\section{1. Architecture \& State Design}
+The agent is a typed LangGraph \texttt{StateGraph} (\texttt{ScoutState}) that separates LLM reasoning, external tool calls, and deterministic math. Every number in the brief is computed in Python (\texttt{stats.py}), never invented by the LLM; all LLM outputs use Pydantic structured schemas (\texttt{Intake}, \texttt{SearchPlan}, \texttt{BatchFacts}, \texttt{Narrative}).
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=7mm and 8mm,
+  font=\scriptsize\sffamily,
+  box/.style={rectangle, rounded corners=2.5pt, draw=navy!70, fill=bluefill, align=center, minimum height=6.5mm, inner sep=3.5pt},
+  hitl/.style={rectangle, rounded corners=2.5pt, draw=amber, line width=0.8pt, fill=amberfill, align=center, minimum height=6.5mm, inner sep=3.5pt},
+  dec/.style={diamond, aspect=2.1, draw=navy, fill=navy!12, align=center, inner sep=1pt, font=\scriptsize\bfseries},
+  outbox/.style={rectangle, rounded corners=2.5pt, draw=darkfill, fill=darkfill, text=white, align=center, minimum height=6.5mm, inner sep=4pt},
+  arr/.style={-{Stealth[length=4pt]}, semithick, draw=slate}
+]
+  % Row 1 (L -> R): Intake -> Clear? -> Plan -> Approve [HITL]
+  \node[box] (intake) {\textbf{1. Intake}\\{\tiny \texttt{ScoutState} + \texttt{SqliteStore}}};
+  \node[dec, right=of intake] (clear) {Clear?};
+  \node[box, right=of clear] (plan) {\textbf{3. Plan}\\{\tiny \texttt{SearchPlan}}};
+  \node[hitl, right=of plan] (approve) {\textbf{3b. Approve [HITL]}\\{\tiny \texttt{interrupt(titles, days)}}};
+
+  % Clarify loop below Clear?
+  \node[hitl, below=5.5mm of clear] (clarify) {\textbf{2. Clarify [HITL]}\\{\tiny \texttt{interrupt(1--3 Qs)}}};
+
+  % Row 2 (R -> L): Fetch -> Enough? -> Send -> Write Brief
+  \node[box, below=14mm of approve] (fetch) {\textbf{4. Fetch (\texttt{@tool})}\\{\tiny Adzuna API + dedupe}};
+  \node[dec, left=9mm of fetch] (enough) {$\ge 30$?};
+  \node[box, left=9mm of enough] (send) {\textbf{5. \texttt{Send(analyse\_batch)}}\\{\tiny Parallel batches ($\le 25$)}};
+  \node[outbox, left=8mm of send] (brief) {\textbf{6. Write Brief}\\{\tiny \texttt{stats.py} + JSON/MD/UI}};
+
+  % Broaden loop below Enough?
+  \node[box, below=5.5mm of enough] (broaden) {\textbf{Broaden $\le 2$}\\{\tiny 90d / country-wide}};
+
+  % Edges
+  \draw[arr] (intake) -- (clear);
+  \draw[arr] (clear) -- node[above, font=\tiny]{yes} (plan);
+  \draw[arr] (clear) -- node[right, font=\tiny]{no} (clarify);
+  \draw[arr] (clarify.west) -| node[below left, font=\tiny]{\texttt{Command(resume)}} (intake.south);
+  \draw[arr] (plan) -- (approve);
+  \draw[arr] (approve) -- node[right, font=\tiny]{resume} (fetch);
+  \draw[arr] (fetch) -- (enough);
+  \draw[arr] (enough) -- node[above, font=\tiny]{yes / max} (send);
+  \draw[arr] (send) -- (brief);
+  \draw[arr] (enough) -- node[right, font=\tiny]{too few ($<2$)} (broaden);
+  \draw[arr] (broaden.east) -| node[below right, font=\tiny]{retry} (fetch.south);
+\end{tikzpicture}
+\end{center}
+\vspace{-4pt}
+\begin{itemize}
+  \item \textbf{State \& Memory}: \texttt{ScoutState} stores \texttt{request}, \texttt{intake}, \texttt{questions/answers}, \texttt{plan}, deduped \texttt{postings}, \texttt{retries}, \texttt{api\_errors}, and \texttt{extractions} (using \texttt{operator.add} for parallel \texttt{Send} merges). \texttt{SqliteStore(InMemoryStore)} persists user currency preferences and run history across CLI runs and Streamlit refreshes.
+\end{itemize}
+
+% Section 2: HITL
+\section{2. Human-in-the-Loop (HITL)}
+\begin{itemize}
+  \item \textbf{Pause 1 (\texttt{clarify})}: If role or location is ambiguous (e.g., \textit{``Engineer, Texas''}), \texttt{interrupt()} pauses with 1--3 targeted questions and resumes via \texttt{Command(resume=...)} using \texttt{InMemorySaver}. Clear requests (e.g., \textit{``Data Analyst, Bangalore''}) skip straight to \texttt{plan}. One clarification round is enforced to prevent endless loops.
+  \item \textbf{Pause 2 (\texttt{approve\_plan})}: Pauses before calling Adzuna so the user can approve or edit search title variants and \texttt{max\_days\_old} in both CLI (\texttt{run.py}) and the single-screen Streamlit Bento UI (\texttt{app.py}).
+\end{itemize}
+
+% Section 3: Failure Modes & API Recovery
+\section{3. Failure Modes \& API Error Attribution}
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}p{2.9cm}p{2.1cm}p{6.2cm}p{5.5cm}@{}}
+\toprule
+\textbf{Failure Mode} & \textbf{API / Layer} & \textbf{Recovery Mechanism} & \textbf{User Visibility} \\
+\midrule
+Missing key / \texttt{HTTP 401} & Adzuna API & Fast-fail without wasting retries; logged in \texttt{api\_errors} & Amber banner in UI + \texttt{Run Notes} citing \texttt{Adzuna API} \\
+\texttt{HTTP 429} / \texttt{Timeout} & Adzuna API & 3 retries (5s/10s/15s backoff); continues with partial ads or placeholder & Amber banner + directional caveat in brief \\
+Quota / malformed JSON & Gemini LLM & \texttt{with\_retry(3)} $\rightarrow$ \texttt{FALLBACK\_MODEL}; deterministic \texttt{Narrative} fallback & Seamless recovery or clean \texttt{Gemini LLM} error banner \\
+Truncated JDs / heuristic pay & Data source & Predicted pay excluded; \texttt{SKILL\_ALIASES} merges variants; 1 count/ad & Stated as lower-bound \& heuristic assumptions in \texttt{Run Notes} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% Section 4: What's Next
+\section{4. What's Next}
+\begin{itemize}
+  \item Replace \texttt{InMemorySaver} with \texttt{SqliteSaver}/\texttt{PostgresSaver} for durable mid-interrupt recovery across server restarts.
+  \item Add full-description enrichment (where publisher terms permit), FX currency conversion, and LangSmith tracing.
+\end{itemize}
+
+\end{document}

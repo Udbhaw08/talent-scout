@@ -304,6 +304,17 @@ if "request_text" not in st.session_state:
     st.session_state.request_text = ""
 if "user_id" not in st.session_state:
     st.session_state.user_id = "default"
+if "last_error" not in st.session_state:
+    st.session_state.last_error = ""
+
+
+def _run_graph(payload, cfg):
+    st.session_state.last_error = ""
+    try:
+        return graph.invoke(payload, cfg)
+    except Exception as e:
+        st.session_state.last_error = f"Gemini LLM / Graph API error ({type(e).__name__}): {e}"
+        return None
 
 user_id = st.session_state.user_id
 saved = store.get(("preferences", user_id), "currency")
@@ -381,10 +392,14 @@ if scout_clicked and req_input.strip():
     st.session_state.request_text = req_input.strip()
     config = {"configurable": {"thread_id": st.session_state.thread_id, "user_id": user_id}}
     with st.spinner("Running Intake & Planning..."):
-        st.session_state.result = graph.invoke({"request": req_input.strip()}, config)
+        out = _run_graph({"request": req_input.strip()}, config)
+        if out is not None:
+            st.session_state.result = out
     st.rerun()
 
 result = st.session_state.result
+if st.session_state.last_error:
+    st.error(st.session_state.last_error)
 
 
 # --- Row 2: Live Agent Flow Diagram (Screenshot 3) ---
@@ -471,9 +486,11 @@ elif "__interrupt__" in result:
                 if st.form_submit_button("Approve & Fetch Postings", type="primary", use_container_width=True):
                     titles = [t.strip() for t in titles_str.split(",") if t.strip()][:4]
                     with st.spinner("Fetching Adzuna postings & analysing batches..."):
-                        st.session_state.result = graph.invoke(
+                        out = _run_graph(
                             Command(resume={"titles": titles, "max_days_old": int(days)}), config
                         )
+                        if out is not None:
+                            st.session_state.result = out
                     st.rerun()
         else:
             qs_html = "".join(
@@ -489,11 +506,18 @@ elif "__interrupt__" in result:
                 answer = st.text_input("Your answer", placeholder="e.g. Software Engineer in Austin")
                 if st.form_submit_button("Resume Graph", type="primary", use_container_width=True):
                     with st.spinner("Updating search plan..."):
-                        st.session_state.result = graph.invoke(Command(resume=answer), config)
+                        out = _run_graph(Command(resume=answer), config)
+                        if out is not None:
+                            st.session_state.result = out
                     st.rerun()
 
 elif has_brief:
     b = result["brief"]
+    if result.get("api_errors"):
+        st.warning(
+            "Partial API error recovered gracefully — "
+            + " | ".join(dict.fromkeys(result["api_errors"]))
+        )
     col_left, col_mid, col_right = st.columns([1.05, 1.45, 0.95])
 
     # Left: Outlook, Summary, Recommendations

@@ -78,14 +78,14 @@ def test_api_429_timeout_and_missing_keys(monkeypatch):
 
     monkeypatch.setattr(requests, "get", lambda *a, **kw: Resp429())
     data, err = tools._get("http://example.com", {})
-    assert data is None and err == "HTTP 429"
+    assert data is None and err == "Adzuna API: HTTP 429"
 
     def raise_timeout(*a, **kw):
         raise requests.Timeout("timed out")
 
     monkeypatch.setattr(requests, "get", raise_timeout)
     data, err = tools._get("http://example.com", {})
-    assert data is None and err == "Timeout"
+    assert data is None and err == "Adzuna API: Timeout"
 
 
 def test_narrative_fallback_and_empty_employers(monkeypatch):
